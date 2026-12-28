@@ -8,7 +8,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Runs the "Run No Evil" unit tests in the Connect IQ simulator.
       # The image's tester.sh compiles with strict type checking (-l 3), which
