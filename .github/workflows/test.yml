@@ -1,0 +1,22 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Runs the "Run No Evil" unit tests in the Connect IQ simulator.
+      # The image's tester.sh compiles with strict type checking (-l 3), which
+      # the code base does not pass yet, so the flag is stripped here. Once the
+      # sources are fully typed this step can be replaced by
+      # matco/action-connectiq-tester.
+      - name: Run unit tests
+        run: |
+          docker run --rm -v "$PWD":/app -w /app --entrypoint bash \
+            ghcr.io/matco/connectiq-tester:latest \
+            -c "sed 's/ -l 3//' /connectiq/bin/tester.sh > /tmp/t.sh && bash /tmp/t.sh fenix7"

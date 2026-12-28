@@ -3,8 +3,7 @@ import Toybox.Weather;
 import Toybox.Graphics;
 import Toybox.System;
 import Toybox.Lang;
-
-const INTEGER_FORMAT = "%d";
+import Toybox.Math;
 
 (:glance)
 class ShortsWeatherService {
@@ -27,7 +26,7 @@ class ShortsWeatherService {
             weatherState.answer = WatchUi.loadResource($.Rez.Strings.NoWeatherData) as String;
             weatherState.answerColor = Graphics.COLOR_YELLOW;
         // Set answer
-        } else if (currentConditions.temperature >= 17) {
+        } else if (isShortsWeather(currentConditions.temperature)) {
             weatherState.answer = WatchUi.loadResource($.Rez.Strings.Yes) as String;
             weatherState.answerColor = Graphics.COLOR_GREEN;
             weatherState.reason = getReason(currentConditions);
@@ -42,15 +41,24 @@ class ShortsWeatherService {
         return weatherState;
     }
 
-    private static function getReason(currentConditions) {
-        // Find current temp
-        var temperature = currentConditions.temperature;
+    // Pure decision: is it warm enough for shorts? Temperature in Celsius.
+    static function isShortsWeather(tempC as Numeric) as Boolean {
+        return tempC >= 17;
+    }
 
-        if (System.getDeviceSettings().temperatureUnits == System.UNIT_STATUTE) {
+    // Pure formatting: Celsius input, shown in the given unit system, rounded.
+    static function formatTemperature(tempC as Numeric, units as System.UnitsSystem) as String {
+        var temperature = tempC;
+
+        if (units == System.UNIT_STATUTE) {
             temperature = (temperature * (9.0 / 5)) + 32;
         }
 
-        return temperature.format(INTEGER_FORMAT) + "°";
+        return Math.round(temperature).format("%d") + "°";
+    }
+
+    private static function getReason(currentConditions) {
+        return formatTemperature(currentConditions.temperature, System.getDeviceSettings().temperatureUnits);
     }
 }
 
