@@ -34,7 +34,7 @@ class ShortsWeatherView extends WatchUi.View {
     function onHide() as Void {
     }
 
-    function drawWeather() {
+    function drawWeather() as Void {
         var weatherState = ShortsWeatherService.getWeatherState();
 
         var answerText = findDrawableById("answer") as Text;
@@ -42,10 +42,11 @@ class ShortsWeatherView extends WatchUi.View {
         answerText.setText(weatherState.answer);
         answerText.setColor(weatherState.answerColor);
 
-        if(weatherState.temperature != null) {
+        var reason = weatherState.reason;
+        if(reason != null) {
             // Show current temp
             var reasonText = findDrawableById("reason") as Text;
-            reasonText.setText(weatherState.reason); 
+            reasonText.setText(reason);
         }
     }
 

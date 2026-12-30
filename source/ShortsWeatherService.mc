@@ -11,31 +11,32 @@ class ShortsWeatherService {
     function initialize() {
     }
 
-    static function getWeatherState() {
+    static function getWeatherState() as WeatherState {
         if (!(Toybox has :Weather && Toybox.Weather has :getCurrentConditions)) {
             // For debugging purposes as this should never happen on the supported devices
             System.println("The device doesn't support Weather");
         }
 
         var currentConditions = Toybox.Weather.getCurrentConditions();
+        var temperature = currentConditions != null ? currentConditions.temperature : null;
 
         var weatherState = new WeatherState();
 
         // If we don't have weather data available
-        if (currentConditions == null || currentConditions.temperature == null) {
+        if (temperature == null) {
             weatherState.answer = WatchUi.loadResource($.Rez.Strings.NoWeatherData) as String;
             weatherState.answerColor = Graphics.COLOR_YELLOW;
         // Set answer
-        } else if (isShortsWeather(currentConditions.temperature)) {
-            weatherState.answer = WatchUi.loadResource($.Rez.Strings.Yes) as String;
-            weatherState.answerColor = Graphics.COLOR_GREEN;
-            weatherState.reason = getReason(currentConditions);
-            weatherState.temperature = currentConditions.temperature;
         } else {
-            weatherState.answer = WatchUi.loadResource($.Rez.Strings.No) as String;
-            weatherState.answerColor = Graphics.COLOR_RED;
-            weatherState.reason = getReason(currentConditions);
-            weatherState.temperature = currentConditions.temperature;
+            if (isShortsWeather(temperature)) {
+                weatherState.answer = WatchUi.loadResource($.Rez.Strings.Yes) as String;
+                weatherState.answerColor = Graphics.COLOR_GREEN;
+            } else {
+                weatherState.answer = WatchUi.loadResource($.Rez.Strings.No) as String;
+                weatherState.answerColor = Graphics.COLOR_RED;
+            }
+            weatherState.reason = formatTemperature(temperature, System.getDeviceSettings().temperatureUnits);
+            weatherState.temperature = temperature;
         }
 
         return weatherState;
@@ -56,10 +57,6 @@ class ShortsWeatherService {
 
         return Math.round(temperature).format("%d") + "°";
     }
-
-    private static function getReason(currentConditions) {
-        return formatTemperature(currentConditions.temperature, System.getDeviceSettings().temperatureUnits);
-    }
 }
 
 (:glance)
@@ -67,8 +64,8 @@ class WeatherState {
     function initialize() {
     }
 
-    public var answer;
-    public var answerColor;
-    public var reason;
-    public var temperature = null;
+    public var answer as String = "";
+    public var answerColor as Graphics.ColorType = Graphics.COLOR_WHITE;
+    public var reason as String?;
+    public var temperature as Numeric?;
 }
